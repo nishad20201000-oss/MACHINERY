@@ -97,13 +97,12 @@ const save=()=>DB.set(S).catch(()=>toast("Could not save on this device"));
 /* ================= FIREBASE SYNC ================= */
 // 1) Firebase Console > Project settings > Your apps > Web app > copy the config here
 const FIREBASE_CONFIG={
- apiKey:"YOUR_API_KEY",
- authDomain:"YOUR_PROJECT_ID.firebaseapp.com",
- projectId:"YOUR_PROJECT_ID",
- storageBucket:"YOUR_PROJECT_ID.appspot.com",
- messagingSenderId:"YOUR_SENDER_ID",
- appId:"YOUR_APP_ID"
-};
+ apiKey: "AIzaSyBXUMmoG-gYTrh-OIHA2T1-VDKpD6_ox5A",
+  authDomain: "cutting-b68c8.firebaseapp.com",
+  projectId: "cutting-b68c8",
+  storageBucket: "cutting-b68c8.firebasestorage.app",
+  messagingSenderId: "409582976617",
+  appId: "1:409582976617:web:25f1507f3b6c0b77606cf8"};
 const CONFIGURED=!/^YOUR_/.test(FIREBASE_CONFIG.apiKey);
 const r3=x=>Math.round((+x||0)*1000)/1000;
 let C=null,U=null,AR=false,unsubs=[],migrating=false,localChecked=false;
