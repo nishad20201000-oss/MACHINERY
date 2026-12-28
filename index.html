@@ -76,7 +76,7 @@
 
   /* ---------- Bottom nav (phone) ---------- */
   nav.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
-    border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);
+    border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   @media (min-width:860px){ nav.bottomnav{display:none} }
   nav.bottomnav button{background:none;border:0;color:var(--muted);padding:7px 2px 6px;
@@ -232,6 +232,14 @@
   @media (min-width:860px){ #toast{bottom:28px} }
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:8px 14px;font-weight:700;font-size:13.5px;min-height:38px}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .bucket-photo{width:100%;max-height:240px;object-fit:cover;border-radius:11px;
+    border:1px solid var(--line);display:block;margin-bottom:14px}
+  .item-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .item-actions .btn{flex:1;min-height:38px;padding:6px 8px;font-size:13px}
   footer.note{color:var(--muted);font-size:13px;text-align:center;padding:16px 18px 6px;max-width:640px;margin:0 auto}
   footer.note b{color:var(--ink)}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
@@ -372,6 +380,89 @@
     <div id="reportBody"></div>
   </section>
 
+  <!-- ================= BUCKET ================= -->
+  <section class="page" id="page-bucket">
+    <h1 class="page-title">🪣 Bucket</h1>
+    <div id="bucketBody"></div>
+  </section>
+  <section class="page" id="page-bucketdetail">
+    <h1 class="page-title" id="bucketDetailTitle">Bucket</h1>
+    <div id="bucketDetailBody"></div>
+  </section>
+  <section class="page" id="page-bucketform">
+    <h1 class="page-title" id="bucketFormTitle">Add Bucket</h1>
+    <div class="card">
+      <div class="form-error" id="bucketFormError"></div>
+      <form id="bucketForm" novalidate>
+        <div class="form-grid">
+          <label class="field full">Bucket Name *
+            <input id="bf-name" aria-label="Bucket Name" type="text" placeholder="e.g. Bucket 1" autocomplete="off" /></label>
+          <label class="field full">Location
+            <input id="bf-location" aria-label="Bucket Location" type="text" placeholder="e.g. Store 1, Rack A" autocomplete="off" /></label>
+        </div>
+        <div class="photo-box" style="margin-top:16px">
+          <div class="pt">📷 Bucket Photo</div>
+          <img id="prev-bucketPhoto" alt="Bucket photo preview" style="display:none" />
+          <button type="button" class="btn primary block" data-cam="bucketPhoto" style="margin-bottom:6px">📷 Bucket Camera</button>
+          <input id="bf-photo" type="file" accept="image/*" aria-label="Bucket Photo" />
+          <button type="button" class="btn small" id="rm-bucketPhoto" style="display:none">Remove Photo</button>
+        </div>
+        <div class="btn-row" style="margin-top:18px">
+          <button type="submit" class="btn primary" id="bucketFormSave" style="flex:1">Save Bucket</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <section class="page" id="page-bucketitemform">
+    <h1 class="page-title" id="bucketItemFormTitle">Add Item</h1>
+    <div class="card">
+      <div class="form-error" id="bucketItemFormError"></div>
+      <form id="bucketItemForm" novalidate>
+        <div class="form-grid">
+          <label class="field full">Item Name *
+            <input id="bif-name" aria-label="Item Name" type="text" placeholder="e.g. Bearing 6204" autocomplete="off" /></label>
+          <label class="field">Category
+            <input id="bif-category" aria-label="Item Category" type="text" list="bucketCatList" placeholder="e.g. Bearings" autocomplete="off" />
+            <datalist id="bucketCatList"></datalist></label>
+          <label class="field">Quantity
+            <input id="bif-qty" aria-label="Item Quantity" type="number" min="0" step="any" inputmode="decimal" placeholder="0" /></label>
+        </div>
+        <div class="photo-box" style="margin-top:16px">
+          <div class="pt">📷 Item Photo</div>
+          <img id="prev-itemPhoto" alt="Item photo preview" style="display:none" />
+          <button type="button" class="btn primary block" data-cam="itemPhoto" style="margin-bottom:6px">📷 Item Camera</button>
+          <input id="bif-photo" type="file" accept="image/*" aria-label="Item Photo" />
+          <button type="button" class="btn small" id="rm-itemPhoto" style="display:none">Remove Photo</button>
+        </div>
+        <div class="btn-row" style="margin-top:18px">
+          <button type="submit" class="btn primary" id="bucketItemFormSave" style="flex:1">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <section class="page" id="page-bucketstock">
+    <h1 class="page-title" id="bucketStockTitle">Stock In</h1>
+    <div class="card">
+      <div class="form-error" id="bucketStockError"></div>
+      <p class="sub" id="bucketStockSub" style="color:var(--muted);margin-top:0"></p>
+      <form id="bucketStockForm" novalidate>
+        <div class="form-grid">
+          <label class="field">Quantity *
+            <input id="bs-qty" aria-label="Quantity" type="number" min="0" step="any" inputmode="decimal" placeholder="0" /></label>
+          <label class="field"><span id="bs-party-label">From whom</span> *
+            <input id="bs-party" aria-label="From whom" type="text" autocomplete="off" /></label>
+          <label class="field">Date
+            <input id="bs-date" aria-label="Date" type="date" /></label>
+        </div>
+        <button type="submit" class="btn green block" id="bucketStockSave" style="margin-top:16px">Save Stock In</button>
+      </form>
+    </div>
+  </section>
+  <section class="page" id="page-buckethistory">
+    <h1 class="page-title">History</h1>
+    <div id="bucketHistoryBody"></div>
+  </section>
+
 </main>
 
 <nav class="bottomnav" id="bottomNav" aria-label="Main"></nav>
@@ -460,10 +551,20 @@ var FIREBASE_CONFIG = {
 };
 /* ================================================================= */
 var CONFIGURED = !/^YOUR_/.test(FIREBASE_CONFIG.apiKey);
-var data = CONFIGURED ? { materials: [], history: [] } : loadData();
+function emptyData(){ return { materials: [], history: [], buckets: [], bucketItems: [], bucketMovements: [] }; }
+function normData(d){
+  d = d || {};
+  if(!Array.isArray(d.materials)) d.materials = [];
+  if(!Array.isArray(d.history)) d.history = [];
+  if(!Array.isArray(d.buckets)) d.buckets = [];
+  if(!Array.isArray(d.bucketItems)) d.bucketItems = [];
+  if(!Array.isArray(d.bucketMovements)) d.bucketMovements = [];
+  return d;
+}
+var data = CONFIGURED ? emptyData() : loadData();
 var editingId = null;
-var formPhotos = { photo: null, locPhoto: null };
-var dashSearch = "";
+var formPhotos = { photo: null, locPhoto: null, bucketPhoto: null, itemPhoto: null };
+var dashSearch = "", dashCat = "all", bucketSearch = "";
 var repSearch = "", repStatus = "all", histType = "all";
 var confirmCb = null;
 
@@ -472,10 +573,10 @@ function loadData(){
     var raw = localStorage.getItem(LS_KEY);
     if(raw){
       var d = JSON.parse(raw);
-      if(d && Array.isArray(d.materials) && Array.isArray(d.history)) return d;
+      if(d && Array.isArray(d.materials) && Array.isArray(d.history)) return normData(d);
     }
   }catch(e){}
-  return { materials: [], history: [] };
+  return emptyData();
 }
 function saveData(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); return true; }
@@ -524,6 +625,18 @@ function startSync(){
       data.history = s.docs.map(function(d){ return d.data(); }).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
       softRender();
     }, cloudFail),
+    F.onSnapshot(cref("mc_buckets"), function(s){
+      data.buckets = s.docs.map(function(d){ return d.data(); });
+      softRender();
+    }, cloudFail),
+    F.onSnapshot(cref("mc_bucketItems"), function(s){
+      data.bucketItems = s.docs.map(function(d){ return d.data(); });
+      softRender();
+    }, cloudFail),
+    F.onSnapshot(cref("mc_bucketMovements"), function(s){
+      data.bucketMovements = s.docs.map(function(d){ return d.data(); }).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
+      softRender();
+    }, cloudFail),
     F.onSnapshot(dref("mc_meta", "main"), function(s){
       if(s.exists()){ if(!s.metadata.fromCache) checkLocal(); }
       else if(!s.metadata.fromCache) migrate();
@@ -535,7 +648,7 @@ function readLocal(){
     var raw = localStorage.getItem(LS_KEY);
     if(raw){
       var d = JSON.parse(raw);
-      if(d && Array.isArray(d.materials) && Array.isArray(d.history) && (d.materials.length || d.history.length)) return d;
+      if(d && Array.isArray(d.materials) && Array.isArray(d.history) && (d.materials.length || d.history.length || (d.buckets||[]).length || (d.bucketItems||[]).length)) return normData(d);
     }
   }catch(e){}
   return null;
@@ -549,19 +662,29 @@ function archiveLocal(){
 }
 function restoreAll(d, fresh){
   var F = C.F, ops = [];
-  var mats = clean(d.materials), hist = clean(d.history);
-  mats.forEach(function(m){ if(!m.id) m.id = uid(); });
-  hist.forEach(function(h){ if(!h.id) h.id = uid(); });
-  var keepM = {}, keepH = {};
-  mats.forEach(function(m){ keepM[m.id] = 1; });
-  hist.forEach(function(h){ keepH[h.id] = 1; });
+  d = normData(clean(d));
+  var mats = d.materials, hist = d.history;
+  var bks = d.buckets, bitms = d.bucketItems, bmovs = d.bucketMovements;
+  [mats, hist, bks, bitms, bmovs].forEach(function(list){
+    list.forEach(function(x){ if(!x.id) x.id = uid(); });
+  });
+  var keep = {};
+  [mats, hist, bks, bitms, bmovs].forEach(function(list){
+    list.forEach(function(x){ keep[x.id] = 1; });
+  });
   if(!fresh){
-    data.materials.forEach(function(m){ if(!keepM[m.id]) ops.push([25, function(b){ b.delete(dref("mc_materials", m.id)); }]); });
-    data.history.forEach(function(h){ if(!keepH[h.id]) ops.push([1, function(b){ b.delete(dref("mc_history", h.id)); }]); });
+    data.materials.forEach(function(m){ if(!keep[m.id]) ops.push([25, function(b){ b.delete(dref("mc_materials", m.id)); }]); });
+    data.history.forEach(function(h){ if(!keep[h.id]) ops.push([1, function(b){ b.delete(dref("mc_history", h.id)); }]); });
+    data.buckets.forEach(function(x){ if(!keep[x.id]) ops.push([25, function(b){ b.delete(dref("mc_buckets", x.id)); }]); });
+    data.bucketItems.forEach(function(x){ if(!keep[x.id]) ops.push([25, function(b){ b.delete(dref("mc_bucketItems", x.id)); }]); });
+    data.bucketMovements.forEach(function(x){ if(!keep[x.id]) ops.push([1, function(b){ b.delete(dref("mc_bucketMovements", x.id)); }]); });
   }
   ops.push([1, function(b){ b.set(dref("mc_meta", "main"), { updatedAt: Date.now() }); }]);
   mats.forEach(function(m){ ops.push([25, function(b){ b.set(dref("mc_materials", m.id), m); }]); });
   hist.forEach(function(h){ ops.push([1, function(b){ b.set(dref("mc_history", h.id), h); }]); });
+  bks.forEach(function(x){ ops.push([25, function(b){ b.set(dref("mc_buckets", x.id), x); }]); });
+  bitms.forEach(function(x){ ops.push([25, function(b){ b.set(dref("mc_bucketItems", x.id), x); }]); });
+  bmovs.forEach(function(x){ ops.push([1, function(b){ b.set(dref("mc_bucketMovements", x.id), x); }]); });
   var chain = Promise.resolve(), batch = null, weight = 0;
   function flush(){
     var b = batch; batch = null; weight = 0;
@@ -578,7 +701,7 @@ function restoreAll(d, fresh){
 function migrate(){
   if(migrating) return; migrating = true; localChecked = true;
   var L = readLocal();
-  restoreAll(L || { materials: [], history: [] }, true).then(function(){
+  restoreAll(L || emptyData(), true).then(function(){
     if(L){ archiveLocal(); toast("Data from this device is now saved to the cloud."); }
   }).catch(cloudFail).then(function(){ migrating = false; });
 }
@@ -589,12 +712,17 @@ function checkLocal(){
   askConfirm("Add this device's data to the cloud?",
     L.materials.length + " material(s) are saved only on this device. Add them to your cloud account so every device sees them?",
     function(){
-      var haveM = {}, haveH = {};
-      data.materials.forEach(function(m){ haveM[m.id] = 1; });
-      data.history.forEach(function(h){ haveH[h.id] = 1; });
+      var have = {};
+      [data.materials, data.history, data.buckets, data.bucketItems, data.bucketMovements].forEach(function(list){
+        list.forEach(function(x){ have[x.id] = 1; });
+      });
+      function fresh(list){ return (list || []).filter(function(x){ return !have[x.id]; }); }
       var merged = {
-        materials: data.materials.concat(L.materials.filter(function(m){ return !haveM[m.id]; })),
-        history: data.history.concat(L.history.filter(function(h){ return !haveH[h.id]; }))
+        materials: data.materials.concat(fresh(L.materials)),
+        history: data.history.concat(fresh(L.history)),
+        buckets: data.buckets.concat(fresh(L.buckets)),
+        bucketItems: data.bucketItems.concat(fresh(L.bucketItems)),
+        bucketMovements: data.bucketMovements.concat(fresh(L.bucketMovements))
       };
       toast("Uploading…");
       restoreAll(merged, false).then(function(){
@@ -618,7 +746,33 @@ function commitMove(m, isIn, qty, entry){
   b.commit().catch(cloudFail);
   return true;
 }
+function putBucket(bk){
+  if(live()){ C.F.setDoc(dref("mc_buckets", bk.id), clean(bk)).catch(cloudFail); return true; }
+  return saveData();
+}
+function putBucketItem(it){
+  if(live()){ C.F.setDoc(dref("mc_bucketItems", it.id), clean(it)).catch(cloudFail); return true; }
+  return saveData();
+}
+function deleteBucketDocs(bucketId, itemIds, movementIds){
+  if(!live()) return saveData();
+  var F = C.F, b = F.writeBatch(C.db);
+  if(bucketId) b.delete(dref("mc_buckets", bucketId));
+  itemIds.forEach(function(id){ b.delete(dref("mc_bucketItems", id)); });
+  movementIds.forEach(function(id){ b.delete(dref("mc_bucketMovements", id)); });
+  b.commit().catch(cloudFail);
+  return true;
+}
+function commitBucketMove(it, isIn, qty, entry){
+  if(!live()) return saveData();
+  var F = C.F, b = F.writeBatch(C.db);
+  b.update(dref("mc_bucketItems", it.id), { qty: F.increment(isIn ? qty : -qty) });
+  b.set(dref("mc_bucketMovements", entry.id), clean(entry));
+  b.commit().catch(cloudFail);
+  return true;
+}
 function applyRestore(d){
+  d = normData(d);
   if(!live()){ data = d; if(saveData()){ toast("Backup restored."); renderAll(); } return; }
   toast("Restoring…");
   restoreAll(d, false).then(function(){ toast("Backup restored."); }).catch(cloudFail);
@@ -704,6 +858,21 @@ function findMat(id){
   for(var i=0;i<data.materials.length;i++) if(data.materials[i].id === id) return data.materials[i];
   return null;
 }
+function findBucket(id){
+  for(var i=0;i<data.buckets.length;i++) if(data.buckets[i].id === id) return data.buckets[i];
+  return null;
+}
+function findBucketItem(id){
+  for(var i=0;i<data.bucketItems.length;i++) if(data.bucketItems[i].id === id) return data.bucketItems[i];
+  return null;
+}
+function bucketItemsOf(bucketId){
+  return data.bucketItems.filter(function(it){ return it.bucketId === bucketId; }).sort(byName);
+}
+function bucketLabel(bk){
+  if(!bk) return "🪣 Bucket";
+  return "🪣 " + bk.name + (bk.location ? " · 📍 " + bk.location : "");
+}
 var toastTimer = null;
 function toast(msg){
   var t = document.getElementById("toast");
@@ -719,6 +888,12 @@ var PAGES = [
   { id:"add", label:"Add Material", short:"Add", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>' },
   { id:"stockin", label:"Stock In", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7 9.5l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' },
   { id:"stockout", label:"Stock Out", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3M7 8l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' },
+  { id:"bucket", label:"Bucket", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1.6 12a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8L5 8z"/><path d="M4 8h16M8 8a4 4 0 0 1 8 0"/></svg>' },
+  { id:"bucketdetail", label:"Bucket", hidden:true },
+  { id:"bucketform", label:"Bucket", hidden:true },
+  { id:"bucketitemform", label:"Item", hidden:true },
+  { id:"bucketstock", label:"Stock", hidden:true },
+  { id:"buckethistory", label:"History", hidden:true },
   { id:"report", label:"Report", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>' }
 ];
 var currentPage = "dashboard";
@@ -747,6 +922,7 @@ function navTop(){ return navStack[navStack.length - 1]; }
 function navOnPage(id){
   if(navApplying) return;
   if(id === "dashboard"){ navStack = [{ t:"page", id:"dashboard" }]; }
+  else if(id === "bucket"){ navStack = [{ t:"page", id:"dashboard" }, { t:"page", id:"bucket" }]; }
   else {
     var top = navTop();
     if(!(top && top.t === "page" && top.id === id)) navStack.push({ t:"page", id:id });
@@ -812,11 +988,13 @@ window.addEventListener("popstate", function(){
   navEnsureGuard();
 });
 function buildNav(){
-  document.getElementById("topNav").innerHTML = PAGES.map(function(p){
-    return '<button data-goto="' + p.id + '" class="' + (p.id===currentPage?"active":"") + '">' + p.label + '</button>';
+  var navPage = currentPage.indexOf("bucket") === 0 ? "bucket" : currentPage;
+  var visible = PAGES.filter(function(p){ return !p.hidden; });
+  document.getElementById("topNav").innerHTML = visible.map(function(p){
+    return '<button data-goto="' + p.id + '" class="' + (p.id===navPage?"active":"") + '">' + p.label + '</button>';
   }).join("");
-  document.getElementById("bottomNav").innerHTML = PAGES.map(function(p){
-    return '<button data-goto="' + p.id + '" class="' + (p.id===currentPage?"active":"") + '">' + p.icon + '<span>' + (p.short || p.label) + '</span></button>';
+  document.getElementById("bottomNav").innerHTML = visible.map(function(p){
+    return '<button data-goto="' + p.id + '" class="' + (p.id===navPage?"active":"") + '">' + p.icon + '<span>' + (p.short || p.label) + '</span></button>';
   }).join("");
 }
 function showPage(id){
@@ -844,6 +1022,15 @@ function matMeta(m){
   return bits.join(" · ");
 }
 function matRowHtml(m){
+  if(m.isBucket){
+    return '<button class="mat-row" data-action="view-bucket" data-id="' + m.bucketId + '">' +
+      (m.photo ? '<img class="thumb" src="' + m.photo + '" alt="" />' : '') +
+      '<span class="mat-main"><span class="mat-name">' + esc(m.name) + '</span>' +
+      '<span class="mat-meta" style="display:block">' +
+      (m.category ? "🏷 " + esc(m.category) + " · " : "") + esc(m.store) + '</span></span>' +
+      '<span class="mat-qty"><span class="q">' + fmt(m.qty) + '</span><br/>' +
+      statusBadge(m) + '</span></button>';
+  }
   return '<button class="mat-row" data-action="view" data-id="' + m.id + '">' +
     thumbHtml(m) +
     '<span class="mat-main"><span class="mat-name">' + esc(m.name) + '</span>' +
@@ -871,15 +1058,24 @@ function downloadCsv(filename, rows){
   var csv = "﻿" + rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
   downloadBlob(filename, csv, "text/csv;charset=utf-8");
 }
+function bucketPseudo(it){
+  var bk = findBucket(it.bucketId);
+  return { id: it.id, name: it.name, category: it.category || "", qty: it.qty, min: 0,
+    unit: "", photo: it.photo || null, store: bucketLabel(bk),
+    isBucket: true, bucketId: it.bucketId };
+}
+function allStockItems(){
+  return data.materials.concat(data.bucketItems.map(bucketPseudo)).sort(byName);
+}
 function lowOutList(){
-  return data.materials.filter(function(m){ return statusOf(m) !== "ok"; }).sort(byName);
+  return allStockItems().filter(function(m){ return statusOf(m) !== "ok"; });
 }
 function downloadLowOut(){
   var list = lowOutList();
   if(!list.length){ toast("Good news — nothing is low or out of stock."); return; }
   var rows = [["Material","Category","Store","Stock","Unit","Minimum Level","Status"]];
   list.forEach(function(m){
-    rows.push([m.name, m.category || "", m.store || "", fmt(m.qty), m.unit, fmt(m.min),
+    rows.push([m.name, m.category || "", m.store || "", fmt(m.qty), m.unit, m.isBucket ? "" : fmt(m.min),
       statusOf(m) === "out" ? "Out of Stock" : "Low Stock"]);
   });
   downloadCsv("low-and-out-of-stock.csv", rows);
@@ -888,13 +1084,13 @@ function downloadLowOut(){
 
 /* ---------------- Dashboard ---------------- */
 function renderDashboard(){
-  var mats = data.materials.slice().sort(byName);
+  var mats = allStockItems();
   var inHand = mats.filter(function(m){ return num(m.qty) > 0; });
   var out = mats.filter(function(m){ return statusOf(m) === "out"; });
   var low = mats.filter(function(m){ return statusOf(m) === "low"; });
 
   document.getElementById("dashStats").innerHTML =
-    '<div class="stat s-all"><div class="num">' + mats.length + '</div><div class="lbl">Total Materials</div></div>' +
+    '<div class="stat s-all"><div class="num">' + mats.length + '</div><div class="lbl">Total Items</div></div>' +
     '<div class="stat s-in"><div class="num">' + inHand.length + '</div><div class="lbl">Stock in Hand</div></div>' +
     '<div class="stat s-low"><div class="num">' + low.length + '</div><div class="lbl">Low Stock</div></div>' +
     '<div class="stat s-out"><div class="num">' + out.length + '</div><div class="lbl">Out of Stock</div></div>';
@@ -918,14 +1114,30 @@ function renderDashboard(){
   }
 
   var q = dashSearch.trim().toLowerCase();
-  var shown = q ? mats.filter(function(m){
-    return (m.name + " " + (m.category||"") + " " + (m.store||"")).toLowerCase().indexOf(q) !== -1;
-  }) : mats;
 
-  html += '<div class="card"><h2>Stock in Hand — All Materials (' + mats.length + ')</h2>' +
-    '<div class="toolbar"><div class="search"><input type="search" aria-label="Search materials" id="dashSearch" placeholder="🔍 Search material, category, store…" value="' + esc(dashSearch) + '" /></div></div>' +
+  var dashCats = [];
+  mats.forEach(function(m){ if(m.category && dashCats.indexOf(m.category) === -1) dashCats.push(m.category); });
+  if(dashCat !== "all" && dashCats.indexOf(dashCat) === -1) dashCat = "all";
+  var shown = mats.filter(function(m){
+    if(dashCat !== "all" && (m.category || "") !== dashCat) return false;
+    if(q && (m.name + " " + (m.category||"") + " " + (m.store||"")).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+
+  dashCats.sort();
+  var chipsHtml = dashCats.length ?
+    '<div class="chips"><button class="chip' + (dashCat === "all" ? " active" : "") +
+    '" data-action="dash-cat" data-id="all">All</button>' +
+    dashCats.map(function(c){
+      return '<button class="chip' + (dashCat === c ? " active" : "") +
+        '" data-action="dash-cat" data-id="' + esc(c) + '">' + esc(c) + '</button>';
+    }).join("") + '</div>' : "";
+
+  html += '<div class="card"><h2>Stock in Hand — All Items (' + mats.length + ')</h2>' +
+    '<div class="toolbar"><div class="search"><input type="search" aria-label="Search materials" id="dashSearch" placeholder="🔍 Search material, category, store, bucket…" value="' + esc(dashSearch) + '" /></div></div>' +
+    chipsHtml +
     (shown.length ? shown.map(matRowHtml).join("")
-                  : '<p style="color:var(--muted);margin:6px 0">No material matches your search.</p>') +
+                  : '<p style="color:var(--muted);margin:6px 0">No item matches your search.</p>') +
     '</div>';
   body.innerHTML = html;
 
@@ -941,15 +1153,17 @@ function renderDashboard(){
 
 /* ---------------- Add / Edit material ---------------- */
 function setPhotoPreview(which){
-  var img = document.getElementById(which === "photo" ? "prev-photo" : "prev-loc");
-  var rm = document.getElementById(which === "photo" ? "rm-photo" : "rm-loc");
+  var ids = { photo:["prev-photo","rm-photo"], locPhoto:["prev-loc","rm-loc"],
+    bucketPhoto:["prev-bucketPhoto","rm-bucketPhoto"], itemPhoto:["prev-itemPhoto","rm-itemPhoto"] };
+  var img = document.getElementById(ids[which][0]);
+  var rm = document.getElementById(ids[which][1]);
   var val = formPhotos[which];
   if(val){ img.src = val; img.style.display = "block"; rm.style.display = "inline-flex"; }
   else { img.removeAttribute("src"); img.style.display = "none"; rm.style.display = "none"; }
 }
 function resetAddForm(){
   editingId = null;
-  formPhotos = { photo: null, locPhoto: null };
+  formPhotos.photo = null; formPhotos.locPhoto = null;
   ["f-name","f-category","f-qty","f-min","f-store","f-price","f-photo","f-loc"].forEach(function(id){
     document.getElementById(id).value = "";
   });
@@ -964,7 +1178,7 @@ function startEdit(id){
   var m = findMat(id);
   if(!m) return;
   editingId = id;
-  formPhotos = { photo: m.photo || null, locPhoto: m.locPhoto || null };
+  formPhotos.photo = m.photo || null; formPhotos.locPhoto = m.locPhoto || null;
   document.getElementById("f-name").value = m.name || "";
   document.getElementById("f-category").value = m.category || "";
   document.getElementById("f-unit").value = m.unit || "Pcs";
@@ -1022,6 +1236,14 @@ document.getElementById("rm-photo").addEventListener("click", function(){
 document.getElementById("rm-loc").addEventListener("click", function(){
   formPhotos.locPhoto = null; document.getElementById("f-loc").value = ""; setPhotoPreview("locPhoto");
 });
+wirePhotoInput("bf-photo", "bucketPhoto");
+wirePhotoInput("bif-photo", "itemPhoto");
+document.getElementById("rm-bucketPhoto").addEventListener("click", function(){
+  formPhotos.bucketPhoto = null; document.getElementById("bf-photo").value = ""; setPhotoPreview("bucketPhoto");
+});
+document.getElementById("rm-itemPhoto").addEventListener("click", function(){
+  formPhotos.itemPhoto = null; document.getElementById("bif-photo").value = ""; setPhotoPreview("itemPhoto");
+});
 document.getElementById("addCancel").addEventListener("click", function(){
   resetAddForm(); showPage("dashboard");
 });
@@ -1078,12 +1300,16 @@ if(!CONFIGURED) cats = loadCats();
 function catNames(){
   var list = (cats || DEFAULT_CATS).slice();
   data.materials.forEach(function(m){ if(m.category && list.indexOf(m.category) === -1) list.push(m.category); });
+  data.bucketItems.forEach(function(it){ if(it.category && list.indexOf(it.category) === -1) list.push(it.category); });
   return list;
 }
 function fillCatList(){
-  document.getElementById("catList").innerHTML = catNames().map(function(c){
+  var html = catNames().map(function(c){
     return '<option value="' + esc(c) + '"></option>';
   }).join("");
+  document.getElementById("catList").innerHTML = html;
+  var bl = document.getElementById("bucketCatList");
+  if(bl) bl.innerHTML = html;
 }
 function saveCats(list){
   cats = list;
@@ -1105,6 +1331,8 @@ function changeCat(from, to){
     .filter(function(c, i, a){ return c && a.indexOf(c) === i; });
   var changed = data.materials.filter(function(m){ return m.category === from; });
   changed.forEach(function(m){ m.category = to; putMaterial(m); });
+  data.bucketItems.filter(function(it){ return it.category === from; })
+    .forEach(function(it){ it.category = to; putBucketItem(it); });
   var f = document.getElementById("f-category");
   if(f.value === from) f.value = to;
   saveCats(list);
@@ -1164,7 +1392,7 @@ function openCamera(which){
   stopCamera();
   camWhich = which;
   var run = camRun;
-  document.getElementById("camTitle").textContent = which === "photo" ? "Material Camera" : "Location Camera";
+  document.getElementById("camTitle").textContent = { photo:"Material Camera", locPhoto:"Location Camera", bucketPhoto:"Bucket Camera", itemPhoto:"Item Camera" }[which] || "Camera";
   document.getElementById("camMsg").textContent = "";
   document.getElementById("camVideo").style.display = "block";
   document.getElementById("camShot").style.display = "inline-flex";
@@ -1204,6 +1432,299 @@ document.getElementById("camFallback").addEventListener("change", function(e){
 document.getElementById("camClose").addEventListener("click", stopCamera);
 window.addEventListener("pagehide", stopCamera);
 
+
+/* ---------------- Bucket ---------------- */
+var currentBucketId = null, editingBucketId = null, editingBucketItemId = null;
+var bucketStockItemId = null, bucketStockType = "in", bucketHistoryItemId = null;
+function goBackTo(id){
+  for(var i = navStack.length - 1; i >= 0; i--){
+    if(navStack[i].t === "page" && navStack[i].id === id){
+      navStack.length = i + 1;
+      navApplying = true;
+      try{ showPage(id); } finally { navApplying = false; }
+      navSyncGuard();
+      return;
+    }
+  }
+  showPage(id);
+}
+function bucketRowHtml(bk){
+  var items = bucketItemsOf(bk.id);
+  var q = bucketSearch.trim().toLowerCase();
+  var matched = q ? items.filter(function(it){
+    return (it.name + " " + (it.category || "")).toLowerCase().indexOf(q) !== -1;
+  }) : [];
+  return '<div class="mat-row">' +
+    (bk.photo ? '<img class="thumb" src="' + bk.photo + '" alt="" />' : '') +
+    '<span class="mat-main"><span class="mat-name">🪣 ' + esc(bk.name) + '</span>' +
+    '<span class="mat-meta" style="display:block">' +
+    (bk.location ? "📍 " + esc(bk.location) + " · " : "") + items.length + ' item(s)' +
+    (matched.length ? '<br/>Matches: ' + matched.map(function(it){ return esc(it.name); }).join(", ") : '') +
+    '</span></span>' +
+    '<span class="btn-row" style="flex:0 0 auto">' +
+      '<button class="btn small primary" data-action="view-bucket" data-id="' + bk.id + '">Open</button>' +
+      '<button class="btn small" data-action="edit-bucket" data-id="' + bk.id + '">Edit</button>' +
+      '<button class="btn small" data-action="delete-bucket" data-id="' + bk.id + '" style="color:var(--red)">Delete</button>' +
+    '</span></div>';
+}
+function renderBucketList(){
+  var body = document.getElementById("bucketBody");
+  if(!body) return;
+  var q = bucketSearch.trim().toLowerCase();
+  var shown = data.buckets.slice().sort(byName).filter(function(bk){
+    if(!q) return true;
+    if((bk.name + " " + (bk.location || "")).toLowerCase().indexOf(q) !== -1) return true;
+    return bucketItemsOf(bk.id).some(function(it){
+      return (it.name + " " + (it.category || "")).toLowerCase().indexOf(q) !== -1;
+    });
+  });
+  body.innerHTML =
+    '<button class="btn primary block" data-action="add-bucket" style="margin-bottom:14px">＋ Add Bucket</button>' +
+    '<div class="card">' +
+    '<div class="toolbar"><div class="search"><input type="search" aria-label="Search buckets" id="bucketSearch" placeholder="🔍 Search bucket, location, item, category…" value="' + esc(bucketSearch) + '" /></div></div>' +
+    (shown.length ? shown.map(bucketRowHtml).join("")
+      : '<p style="color:var(--muted);margin:6px 0">' +
+        (data.buckets.length ? "No bucket matches your search." : "No buckets yet. Tap Add Bucket to create one.") + '</p>') +
+    '</div>';
+  var inp = document.getElementById("bucketSearch");
+  inp.addEventListener("input", function(){
+    bucketSearch = inp.value;
+    var pos = inp.selectionStart;
+    renderBucketList();
+    var inp2 = document.getElementById("bucketSearch");
+    inp2.focus(); try{ inp2.setSelectionRange(pos, pos); }catch(e){}
+  });
+}
+function openBucket(id){
+  if(!findBucket(id)) return;
+  currentBucketId = id;
+  showPage("bucketdetail");
+}
+function bucketItemRowHtml(it){
+  return '<div class="mat-row" style="align-items:flex-start">' +
+    (it.photo ? '<img class="thumb" src="' + it.photo + '" alt="" />' : '') +
+    '<span class="mat-main"><span class="mat-name">' + esc(it.name) + '</span>' +
+    '<span class="mat-meta" style="display:block">' +
+    (it.category ? "🏷 " + esc(it.category) : "") + '</span>' +
+    '<span class="item-actions">' +
+      '<button class="btn green" data-action="bucket-stock-in" data-id="' + it.id + '">＋ Stock In</button>' +
+      '<button class="btn dark" data-action="bucket-stock-out" data-id="' + it.id + '">－ Stock Out</button>' +
+      '<button class="btn" data-action="bucket-history" data-id="' + it.id + '">🕘 History</button>' +
+      '<button class="btn" data-action="edit-bucket-item" data-id="' + it.id + '">Edit</button>' +
+      '<button class="btn" data-action="delete-bucket-item" data-id="' + it.id + '" style="color:var(--red)">Delete</button>' +
+    '</span></span>' +
+    '<span class="mat-qty"><span class="q">' + fmt(it.qty) + '</span><br/>' +
+    (num(it.qty) <= 0 ? '<span class="badge out">Out of Stock</span>' : '<span class="badge ok">In Stock</span>') +
+    '</span></div>';
+}
+function renderBucketDetail(){
+  var body = document.getElementById("bucketDetailBody");
+  if(!body) return;
+  var bk = findBucket(currentBucketId);
+  if(!bk){
+    document.getElementById("bucketDetailTitle").textContent = "Bucket";
+    body.innerHTML = '<div class="card empty"><div class="big">🪣</div><h3>No bucket selected</h3>' +
+      '<button class="btn primary" data-goto="bucket">Open Bucket Page</button></div>';
+    return;
+  }
+  var items = bucketItemsOf(bk.id);
+  document.getElementById("bucketDetailTitle").textContent = "🪣 " + bk.name;
+  body.innerHTML =
+    '<div class="card">' +
+    (bk.photo ? '<img class="bucket-photo" src="' + bk.photo + '" alt="Bucket photo" />' : '') +
+    '<p style="margin:0 0 6px;font-weight:750">' + (bk.location ? "📍 " + esc(bk.location) + " · " : "") +
+      items.length + ' item(s)</p>' +
+    '<div class="btn-row">' +
+      '<button class="btn primary" data-action="add-bucket-item" style="flex:1">＋ Add Item</button>' +
+      '<button class="btn" data-action="edit-bucket" data-id="' + bk.id + '">Edit Bucket</button>' +
+      '<button class="btn" data-action="delete-bucket" data-id="' + bk.id + '" style="color:var(--red)">Delete Bucket</button>' +
+    '</div></div>' +
+    '<div class="card"><h2>Items (' + items.length + ')</h2>' +
+    (items.length ? items.map(bucketItemRowHtml).join("")
+                  : '<p style="color:var(--muted);margin:4px 0">No items in this bucket yet.</p>') +
+    '</div>';
+}
+function startBucketForm(id){
+  var bk = id ? findBucket(id) : null;
+  editingBucketId = bk ? bk.id : null;
+  formPhotos.bucketPhoto = bk ? (bk.photo || null) : null;
+  document.getElementById("bf-name").value = bk ? bk.name : "";
+  document.getElementById("bf-location").value = bk ? (bk.location || "") : "";
+  document.getElementById("bf-photo").value = "";
+  document.getElementById("bucketFormTitle").textContent = bk ? "Edit Bucket" : "Add Bucket";
+  document.getElementById("bucketFormSave").textContent = bk ? "Save Changes" : "Save Bucket";
+  document.getElementById("bucketFormError").classList.remove("show");
+  setPhotoPreview("bucketPhoto");
+  showPage("bucketform");
+}
+function startBucketItemForm(id){
+  var it = id ? findBucketItem(id) : null;
+  if(it) currentBucketId = it.bucketId;
+  if(!findBucket(currentBucketId)) return;
+  editingBucketItemId = it ? it.id : null;
+  formPhotos.itemPhoto = it ? (it.photo || null) : null;
+  document.getElementById("bif-name").value = it ? it.name : "";
+  document.getElementById("bif-category").value = it ? (it.category || "") : "";
+  document.getElementById("bif-qty").value = it ? it.qty : "";
+  document.getElementById("bif-photo").value = "";
+  document.getElementById("bucketItemFormTitle").textContent = it ? "Edit Item" : "Add Item";
+  document.getElementById("bucketItemFormSave").textContent = it ? "Save Changes" : "Save Item";
+  document.getElementById("bucketItemFormError").classList.remove("show");
+  fillCatList();
+  setPhotoPreview("itemPhoto");
+  showPage("bucketitemform");
+}
+function startBucketStock(id, type){
+  var it = findBucketItem(id);
+  if(!it) return;
+  bucketStockItemId = id; bucketStockType = type;
+  currentBucketId = it.bucketId;
+  var isIn = type === "in";
+  var bk = findBucket(it.bucketId);
+  document.getElementById("bucketStockTitle").textContent = isIn ? "Stock In" : "Stock Out";
+  document.getElementById("bucketStockSub").textContent =
+    it.name + " · " + bucketLabel(bk) + " · Current stock: " + fmt(it.qty);
+  document.getElementById("bs-party-label").textContent = isIn ? "From whom" : "To whom";
+  document.getElementById("bs-party").setAttribute("aria-label", isIn ? "From whom" : "To whom");
+  document.getElementById("bs-party").placeholder = isIn ? "Supplier name" : "Who was it given to?";
+  document.getElementById("bs-qty").value = "";
+  document.getElementById("bs-party").value = "";
+  document.getElementById("bs-date").value = todayStr();
+  var save = document.getElementById("bucketStockSave");
+  save.textContent = isIn ? "Save Stock In" : "Save Stock Out";
+  save.className = "btn block " + (isIn ? "green" : "dark");
+  document.getElementById("bucketStockError").classList.remove("show");
+  showPage("bucketstock");
+}
+function renderBucketHistory(){
+  var body = document.getElementById("bucketHistoryBody");
+  if(!body) return;
+  var it = findBucketItem(bucketHistoryItemId);
+  if(!it){
+    body.innerHTML = '<div class="card empty"><div class="big">🕘</div><h3>No item selected</h3>' +
+      '<button class="btn primary" data-goto="bucket">Open Bucket Page</button></div>';
+    return;
+  }
+  var bk = findBucket(it.bucketId);
+  var entries = data.bucketMovements.filter(function(h){ return h.itemId === it.id; })
+    .sort(function(a,b){ return (b.date + b.ts) < (a.date + a.ts) ? -1 : 1; });
+  body.innerHTML = '<div class="card"><h2>' + esc(it.name) + '</h2>' +
+    '<p style="color:var(--muted);margin:0 0 10px">' + esc(bucketLabel(bk)) +
+    (it.category ? " · 🏷 " + esc(it.category) : "") +
+    ' · Current stock: <b>' + fmt(it.qty) + '</b></p>' +
+    (entries.length ? entries.map(histRowHtml).join("")
+                    : '<p style="color:var(--muted);margin:4px 0">No Stock In / Out yet.</p>') +
+    '</div>';
+}
+function deleteBucket(id){
+  var bk = findBucket(id);
+  if(!bk) return;
+  var items = bucketItemsOf(id);
+  askConfirm("Delete bucket?",
+    '"' + bk.name + '" and its ' + items.length + ' item(s) will be removed.',
+    function(){
+      var itemIds = items.map(function(it){ return it.id; });
+      var movIds = data.bucketMovements.filter(function(h){ return h.bucketId === id; })
+        .map(function(h){ return h.id; });
+      data.buckets = data.buckets.filter(function(x){ return x.id !== id; });
+      data.bucketItems = data.bucketItems.filter(function(x){ return x.bucketId !== id; });
+      data.bucketMovements = data.bucketMovements.filter(function(h){ return h.bucketId !== id; });
+      if(deleteBucketDocs(id, itemIds, movIds)) toast("Deleted bucket: " + bk.name);
+      if(currentBucketId === id) currentBucketId = null;
+      goBackTo("bucket");
+      renderAll();
+    });
+}
+function deleteBucketItem(id){
+  var it = findBucketItem(id);
+  if(!it) return;
+  askConfirm("Delete item?", '"' + it.name + '" will be removed from this bucket.',
+    function(){
+      var movIds = data.bucketMovements.filter(function(h){ return h.itemId === id; })
+        .map(function(h){ return h.id; });
+      data.bucketItems = data.bucketItems.filter(function(x){ return x.id !== id; });
+      data.bucketMovements = data.bucketMovements.filter(function(h){ return h.itemId !== id; });
+      if(deleteBucketDocs(null, [id], movIds)) toast("Deleted: " + it.name);
+      renderAll();
+    });
+}
+document.getElementById("bucketForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = document.getElementById("bf-name").value.trim();
+  var err = document.getElementById("bucketFormError");
+  if(!name){ err.textContent = "Please enter the bucket name."; err.classList.add("show"); return; }
+  err.classList.remove("show");
+  var fields = { name: name,
+    location: document.getElementById("bf-location").value.trim(),
+    photo: formPhotos.bucketPhoto };
+  if(editingBucketId){
+    var bk = findBucket(editingBucketId);
+    if(bk){ for(var k in fields) bk[k] = fields[k]; if(!putBucket(bk)) return; }
+    currentBucketId = editingBucketId;
+    toast("Bucket updated: " + name);
+    goBackTo("bucketdetail");
+  } else {
+    fields.id = uid(); fields.createdAt = Date.now();
+    data.buckets.push(fields);
+    if(!putBucket(fields)){ data.buckets.pop(); return; }
+    currentBucketId = fields.id;
+    toast("Bucket added: " + name);
+    goBackTo("bucket");
+    openBucket(fields.id);
+  }
+  renderAll();
+});
+document.getElementById("bucketItemForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = document.getElementById("bif-name").value.trim();
+  var err = document.getElementById("bucketItemFormError");
+  if(!name){ err.textContent = "Please enter the item name."; err.classList.add("show"); return; }
+  err.classList.remove("show");
+  var cat = document.getElementById("bif-category").value.trim();
+  if(cat && catNames().indexOf(cat) === -1) saveCats(catNames().concat(cat));
+  var fields = { name: name, category: cat,
+    qty: Math.max(0, num(document.getElementById("bif-qty").value)),
+    photo: formPhotos.itemPhoto, bucketId: currentBucketId };
+  if(editingBucketItemId){
+    var it = findBucketItem(editingBucketItemId);
+    if(it){ for(var k in fields) it[k] = fields[k]; if(!putBucketItem(it)) return; }
+    toast("Item updated: " + name);
+  } else {
+    fields.id = uid(); fields.createdAt = Date.now();
+    data.bucketItems.push(fields);
+    if(!putBucketItem(fields)){ data.bucketItems.pop(); return; }
+    toast("Item added: " + name);
+  }
+  goBackTo("bucketdetail");
+  renderAll();
+});
+document.getElementById("bucketStockForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var it = findBucketItem(bucketStockItemId);
+  var isIn = bucketStockType === "in";
+  var err = document.getElementById("bucketStockError");
+  function fail(msg){ err.textContent = msg; err.classList.add("show"); }
+  var qty = num(document.getElementById("bs-qty").value);
+  var party = document.getElementById("bs-party").value.trim();
+  var date = document.getElementById("bs-date").value || todayStr();
+  if(!it) return fail("Item not found.");
+  if(qty <= 0) return fail("Please enter a quantity more than 0.");
+  if(!party) return fail(isIn ? "Please enter from whom it came." : "Please enter to whom it was given.");
+  if(!isIn && qty > num(it.qty)) return fail("Not enough stock. Only " + fmt(it.qty) + " available for " + it.name + ".");
+  err.classList.remove("show");
+  var bk = findBucket(it.bucketId);
+  it.qty = Math.round((num(it.qty) + (isIn ? qty : -qty)) * 100) / 100;
+  var entry = { id: uid(), type: bucketStockType, itemId: it.id, bucketId: it.bucketId,
+    materialName: it.name, bucketName: bk ? bk.name : "", bucketLocation: bk ? (bk.location || "") : "",
+    qty: qty, unit: "", party: party, date: date, ts: Date.now() };
+  data.bucketMovements.push(entry);
+  if(!commitBucketMove(it, isIn, qty, entry)) return;
+  toast(isIn ? ("Stock In saved: +" + fmt(qty) + " " + it.name)
+             : ("Stock Out saved: −" + fmt(qty) + " " + it.name));
+  goBackTo("bucketdetail");
+  renderAll();
+});
+
 /* ---------------- Stock In / Out ---------------- */
 function materialOptions(selectedId){
   return data.materials.slice().sort(byName).map(function(m){
@@ -1211,8 +1732,9 @@ function materialOptions(selectedId){
       esc(m.name) + ' — stock: ' + fmt(m.qty) + ' ' + esc(m.unit) + '</option>';
   }).join("");
 }
+function allHistory(){ return data.history.concat(data.bucketMovements); }
 function recentHistory(type, limit){
-  return data.history.filter(function(h){ return h.type === type; })
+  return allHistory().filter(function(h){ return h.type === type; })
     .sort(function(a,b){ return (b.date + b.ts) < (a.date + a.ts) ? -1 : 1; })
     .slice(0, limit);
 }
@@ -1222,6 +1744,7 @@ function histRowHtml(h){
     '<div style="font-weight:750">' + esc(h.materialName) + ' ' +
     '<span class="badge ' + (isIn ? "in" : "outb") + '">' + (isIn ? "Stock In" : "Stock Out") + '</span></div>' +
     '<div class="mat-meta">' + fmtDate(h.date) + ' · ' +
+    (h.bucketName ? "🪣 " + esc(h.bucketName) + (h.bucketLocation ? " · 📍 " + esc(h.bucketLocation) : "") + ' · ' : '') +
     (isIn ? "Supplier: " : "Issued to: ") + esc(h.party || "—") + '</div></div>' +
     '<div class="hist-qty ' + h.type + '">' + (isIn ? "+" : "−") + fmt(h.qty) +
     ' <span style="font-size:12px;color:var(--muted)">' + esc(h.unit || "") + '</span></div></div>';
@@ -1297,8 +1820,8 @@ function renderStockPage(type){
 /* ---------------- Report ---------------- */
 function renderReport(){
   var body = document.getElementById("reportBody");
-  var mats = data.materials.slice().sort(byName);
-  if(!mats.length && !data.history.length){
+  var mats = allStockItems();
+  if(!mats.length && !allHistory().length){
     body.innerHTML = emptyStateHtml("Nothing to report yet",
       "Add materials and record Stock In / Stock Out — the full report will appear here.",
       "Add Material");
@@ -1317,11 +1840,11 @@ function renderReport(){
     if(q && (m.name + " " + (m.category||"") + " " + (m.store||"")).toLowerCase().indexOf(q) === -1) return false;
     return true;
   });
-  var hist = data.history.slice()
+  var hist = allHistory()
     .sort(function(a,b){ return (b.date + b.ts) < (a.date + a.ts) ? -1 : 1; })
     .filter(function(h){
       if(histType !== "all" && h.type !== histType) return false;
-      if(q && (h.materialName + " " + (h.party||"")).toLowerCase().indexOf(q) === -1) return false;
+      if(q && (h.materialName + " " + (h.party||"") + " " + (h.bucketName||"")).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
 
@@ -1331,19 +1854,22 @@ function renderReport(){
     return '<div class="rep-row">' + thumbHtml(m) +
       '<div class="rep-cells"><div class="mat-name">' + esc(m.name) + '</div>' +
       '<div class="rep-line2">' + esc(m.category || "—") + (m.store ? " · 📍 " + esc(m.store) : "") + '</div>' +
-      '<div class="rep-line2">Stock: <b>' + fmt(m.qty) + " " + esc(m.unit) + '</b> · Min: ' + fmt(m.min) +
-      ' · Price: ' + price + ' · Value: ' + value + '</div>' +
+      '<div class="rep-line2">Stock: <b>' + fmt(m.qty) + " " + esc(m.unit) + '</b>' +
+      (m.isBucket ? '' : ' · Min: ' + fmt(m.min) + ' · Price: ' + price + ' · Value: ' + value) + '</div>' +
       '<div style="margin-top:4px">' + statusBadge(m) + '</div></div>' +
-      '<div class="rep-actions">' +
+      '<div class="rep-actions">' + (m.isBucket ?
+        '<button class="btn" data-action="view-bucket" data-id="' + m.bucketId + '">View</button>' +
+        '<button class="btn" data-action="edit-bucket-item" data-id="' + m.id + '">Edit</button>' +
+        '<button class="btn" data-action="delete-bucket-item" data-id="' + m.id + '" style="color:var(--red)">Delete</button>' :
         '<button class="btn" data-action="view" data-id="' + m.id + '">View</button>' +
         '<button class="btn" data-action="edit" data-id="' + m.id + '">Edit</button>' +
-        '<button class="btn" data-action="delete" data-id="' + m.id + '" style="color:var(--red)">Delete</button>' +
+        '<button class="btn" data-action="delete" data-id="' + m.id + '" style="color:var(--red)">Delete</button>') +
       '</div></div>';
   }).join("");
 
   body.innerHTML =
     '<div class="card"><div class="totals">' +
-      '<span>Materials: <b>' + mats.length + '</b></span>' +
+      '<span>All Items: <b>' + mats.length + '</b></span>' +
       '<span>Total Stock: <b>' + fmt(totalQty) + '</b></span>' +
       '<span>Stock Value: <b>' + fmt(totalValue) + '</b></span>' +
       '<span>Low: <b style="color:var(--amber)">' + low + '</b></span>' +
@@ -1360,7 +1886,7 @@ function renderReport(){
       '</select>' +
     '</div>' +
 
-    '<div class="card"><h2>All Materials (' + shown.length + ')</h2>' +
+    '<div class="card"><h2>All Items (' + shown.length + ')</h2>' +
       (shown.length ? rowsHtml : '<p style="color:var(--muted);margin:4px 0">No material matches.</p>') +
       '<div class="btn-row" style="margin-top:14px">' +
         '<button class="btn" data-action="dl-materials">⬇ Materials CSV</button>' +
@@ -1413,8 +1939,9 @@ function renderReport(){
         var d = JSON.parse(reader.result);
         if(!d || !Array.isArray(d.materials) || !Array.isArray(d.history)) throw new Error("bad");
         askConfirm("Restore backup?",
-          "This will replace all current data (" + data.materials.length + " materials) with the backup (" +
-          d.materials.length + " materials).",
+          "This will replace all current data (" + data.materials.length + " materials, " +
+          data.buckets.length + " buckets) with the backup (" +
+          d.materials.length + " materials, " + (d.buckets || []).length + " buckets).",
           function(){
             applyRestore(d);
           });
@@ -1426,9 +1953,9 @@ function renderReport(){
 }
 function downloadMaterialsCsv(){
   var rows = [["Material","Category","Store","Stock","Unit","Minimum Level","Price","Value","Status"]];
-  data.materials.slice().sort(byName).forEach(function(m){
+  allStockItems().forEach(function(m){
     var hasPrice = !(m.price === "" || m.price == null);
-    rows.push([m.name, m.category || "", m.store || "", fmt(m.qty), m.unit, fmt(m.min),
+    rows.push([m.name, m.category || "", m.store || "", fmt(m.qty), m.unit, m.isBucket ? "" : fmt(m.min),
       hasPrice ? fmt(m.price) : "", hasPrice ? fmt(num(m.qty) * num(m.price)) : "",
       statusOf(m) === "out" ? "Out of Stock" : statusOf(m) === "low" ? "Low Stock" : "In Stock"]);
   });
@@ -1437,10 +1964,11 @@ function downloadMaterialsCsv(){
 }
 function downloadHistoryCsv(){
   var rows = [["Date","Material","Type","Quantity","Unit","Supplier / Issued To"]];
-  data.history.slice()
+  allHistory()
     .sort(function(a,b){ return (a.date + a.ts) < (b.date + b.ts) ? -1 : 1; })
     .forEach(function(h){
-      rows.push([h.date, h.materialName, h.type === "in" ? "Stock In" : "Stock Out",
+      rows.push([h.date, h.materialName + (h.bucketName ? " (🪣 " + h.bucketName + ")" : ""),
+        h.type === "in" ? "Stock In" : "Stock Out",
         fmt(h.qty), h.unit || "", h.party || ""]);
     });
   downloadCsv("machinery-stock-history.csv", rows);
@@ -1534,7 +2062,18 @@ document.addEventListener("click", function(e){
   if(!el) return;
   var action = el.getAttribute("data-action");
   var id = el.getAttribute("data-id");
-  if(action === "view") openDetail(id);
+  if(action === "dash-cat"){ dashCat = id; renderDashboard(); }
+  else if(action === "add-bucket") startBucketForm(null);
+  else if(action === "view-bucket") openBucket(id);
+  else if(action === "edit-bucket") startBucketForm(id);
+  else if(action === "delete-bucket") deleteBucket(id);
+  else if(action === "add-bucket-item") startBucketItemForm(null);
+  else if(action === "edit-bucket-item") startBucketItemForm(id);
+  else if(action === "delete-bucket-item") deleteBucketItem(id);
+  else if(action === "bucket-stock-in") startBucketStock(id, "in");
+  else if(action === "bucket-stock-out") startBucketStock(id, "out");
+  else if(action === "bucket-history"){ bucketHistoryItemId = id; var bit = findBucketItem(id); if(bit) currentBucketId = bit.bucketId; showPage("buckethistory"); }
+  else if(action === "view") openDetail(id);
   else if(action === "edit") startEdit(id);
   else if(action === "delete") deleteMaterial(id);
   else if(action === "signout") askConfirm("Sign out?", "You will need to sign in again on this device.", function(){ C.AU.signOut(C.auth); });
@@ -1559,6 +2098,9 @@ document.addEventListener("click", function(e){
 function renderAll(){
   fillCatList();
   renderDashboard();
+  renderBucketList();
+  renderBucketDetail();
+  renderBucketHistory();
   renderStockPage("in");
   renderStockPage("out");
   renderReport();
@@ -1585,7 +2127,7 @@ if(CONFIGURED){
     C.AU.onAuthStateChanged(C.auth, function(u){
       unsubs.forEach(function(f){ f(); }); unsubs = [];
       U = u; localChecked = false; cats = null;
-      data = { materials: [], history: [] };
+      data = emptyData();
       if(u) startSync();
       showLogin(!u); hideBoot(); renderAll();
     });
