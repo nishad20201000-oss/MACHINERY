@@ -143,6 +143,7 @@
   .badge.out{background:var(--red-bg);color:var(--red)}
   .badge.in{background:var(--green-bg);color:var(--green)}
   .badge.outb{background:var(--red-bg);color:var(--red)}
+  .badge.rev{background:var(--amber-bg);color:var(--amber)}
 
   .empty{text-align:center;padding:34px 18px;color:var(--muted)}
   .empty .big{font-size:44px;line-height:1;margin-bottom:10px}
@@ -1738,6 +1739,52 @@ function recentHistory(type, limit){
     .sort(function(a,b){ return (b.date + b.ts) < (a.date + a.ts) ? -1 : 1; })
     .slice(0, limit);
 }
+function revTarget(h){
+  return h.itemId ? findBucketItem(h.itemId)
+                   : (h.materialId ? findMat(h.materialId) : null);
+}
+function revHtml(h){
+  if(h.type !== "out") return "";
+  if(h.reversed) return '<span class="badge rev">Reversed</span>';
+  if(!revTarget(h)) return '<span class="badge rev">Cannot reverse</span>';
+  return '<button class="btn small" data-action="reverse-out" data-id="' + h.id +
+    '" data-kind="' + (h.itemId ? "bucket" : "material") + '">↩ Reverse</button>';
+}
+function reverseStockOut(id, kind){
+  var list = kind === "bucket" ? data.bucketMovements : data.history;
+  var h = null;
+  for(var i = 0; i < list.length; i++) if(list[i].id === id) h = list[i];
+  if(!h || h.type !== "out") return;
+  if(h.reversed){ toast("Already reversed."); return; }
+  if(!revTarget(h)){ toast("Cannot reverse — item deleted."); return; }
+  askConfirm("Reverse Stock Out?",
+    "Return " + fmt(h.qty) + (h.unit ? " " + h.unit : "") + ' to "' + h.materialName + '" stock?',
+    function(){
+      if(h.reversed) return;
+      var t = revTarget(h);
+      if(!t){ toast("Cannot reverse — item deleted."); return; }
+      var q = num(h.qty);
+      h.reversed = true; h.reversedAt = Date.now();
+      t.qty = Math.round((num(t.qty) + q) * 100) / 100;
+      if(live()){
+        var F = C.F, b = F.writeBatch(C.db);
+        b.update(dref(kind === "bucket" ? "mc_bucketItems" : "mc_materials", t.id), { qty: F.increment(q) });
+        b.update(dref(kind === "bucket" ? "mc_bucketMovements" : "mc_history", h.id),
+                 { reversed: true, reversedAt: h.reversedAt });
+        b.commit().catch(function(e){
+          h.reversed = false; delete h.reversedAt;
+          t.qty = Math.round((num(t.qty) - q) * 100) / 100;
+          renderAll(); cloudFail(e);
+        });
+      } else if(!saveData()){
+        h.reversed = false; delete h.reversedAt;
+        t.qty = Math.round((num(t.qty) - q) * 100) / 100;
+        renderAll(); return;
+      }
+      toast("Reversed: +" + fmt(q) + (h.unit ? " " + h.unit : "") + " " + h.materialName);
+      renderAll();
+    });
+}
 function histRowHtml(h){
   var isIn = h.type === "in";
   return '<div class="hist-row"><div class="hist-main">' +
@@ -1746,8 +1793,9 @@ function histRowHtml(h){
     '<div class="mat-meta">' + fmtDate(h.date) + ' · ' +
     (h.bucketName ? "🪣 " + esc(h.bucketName) + (h.bucketLocation ? " · 📍 " + esc(h.bucketLocation) : "") + ' · ' : '') +
     (isIn ? "Supplier: " : "Issued to: ") + esc(h.party || "—") + '</div></div>' +
-    '<div class="hist-qty ' + h.type + '">' + (isIn ? "+" : "−") + fmt(h.qty) +
-    ' <span style="font-size:12px;color:var(--muted)">' + esc(h.unit || "") + '</span></div></div>';
+    '<div style="text-align:right"><div class="hist-qty ' + h.type + '">' + (isIn ? "+" : "−") + fmt(h.qty) +
+    ' <span style="font-size:12px;color:var(--muted)">' + esc(h.unit || "") + '</span></div>' +
+    revHtml(h) + '</div></div>';
 }
 function renderStockPage(type){
   var isIn = type === "in";
@@ -1963,13 +2011,15 @@ function downloadMaterialsCsv(){
   toast("Downloaded materials report.");
 }
 function downloadHistoryCsv(){
-  var rows = [["Date","Material","Type","Quantity","Unit","Supplier / Issued To"]];
+  var rows = [["Date","Material","Type","Quantity","Unit","Supplier / Issued To","Reversed","Reversed At"]];
   allHistory()
     .sort(function(a,b){ return (a.date + a.ts) < (b.date + b.ts) ? -1 : 1; })
     .forEach(function(h){
       rows.push([h.date, h.materialName + (h.bucketName ? " (🪣 " + h.bucketName + ")" : ""),
         h.type === "in" ? "Stock In" : "Stock Out",
-        fmt(h.qty), h.unit || "", h.party || ""]);
+        fmt(h.qty), h.unit || "", h.party || "",
+        h.reversed ? "Yes" : "",
+        h.reversedAt ? new Date(h.reversedAt).toLocaleString("en-IN") : ""]);
     });
   downloadCsv("machinery-stock-history.csv", rows);
   toast("Downloaded stock history.");
@@ -2072,6 +2122,7 @@ document.addEventListener("click", function(e){
   else if(action === "delete-bucket-item") deleteBucketItem(id);
   else if(action === "bucket-stock-in") startBucketStock(id, "in");
   else if(action === "bucket-stock-out") startBucketStock(id, "out");
+  else if(action === "reverse-out") reverseStockOut(id, el.getAttribute("data-kind"));
   else if(action === "bucket-history"){ bucketHistoryItemId = id; var bit = findBucketItem(id); if(bit) currentBucketId = bit.bucketId; showPage("buckethistory"); }
   else if(action === "view") openDetail(id);
   else if(action === "edit") startEdit(id);
